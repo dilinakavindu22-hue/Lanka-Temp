@@ -1,0 +1,171 @@
+
+---
+
+## 5. `static/index.html`
+
+*(the same as you provided, with no changes)* – I'll include it below for completeness.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LankaTemp | Travel Weather Recommender</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+
+        <header class="app-header">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" class="logo-icon" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.905 0-5.62-.731-8.003-2.022m16.006 0L21 9m-17.006-2.022L3 9" />
+                </svg>
+                <h1>Lanka<span>Temp</span></h1>
+            </div>
+            <div class="header-status">
+                <span id="api-mode-badge" class="badge badge-mock">Simulated Mode</span>
+            </div>
+        </header>
+
+        <main class="main-layout">
+            <section class="controls-panel">
+                <div class="card glass-panel">
+                    <h2>Find Your Next Escape</h2>
+                    <p class="subtitle">Tell us your weather mood and departure city, and we'll calculate flight hours and top destinations in real-time.</p>
+                    
+                    <form id="recommend-form" onsubmit="return false;">
+                        <div class="form-group">
+                            <label class="form-label">What kind of weather do you want?</label>
+                            <div class="weather-selector">
+                                <input type="radio" name="weather" id="pref-cold" value="cold" checked>
+                                <label for="pref-cold" class="weather-btn cold-theme">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M3 12h18m-3-6L6 18M6 6l12 12" />
+                                    </svg>
+                                    <span>Cold</span>
+                                    <span class="threshold">≤ 10°C</span>
+                                </label>
+
+                                <input type="radio" name="weather" id="pref-moderate" value="moderate">
+                                <label for="pref-moderate" class="weather-btn moderate-theme">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1.5M12 19.5V21M3.07 12H4.5M19.5 12h1.5M4.93 4.93l1.06 1.06M18.01 18.01l1.06 1.06M19.07 4.93l-1.06 1.06M5.99 18.01l-1.06 1.06" />
+                                        <circle cx="12" cy="12" r="5" />
+                                    </svg>
+                                    <span>Moderate</span>
+                                    <span class="threshold">10°C - 22°C</span>
+                                </label>
+
+                                <input type="radio" name="weather" id="pref-warm" value="warm">
+                                <label for="pref-warm" class="weather-btn warm-theme">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 21v-2.25m-6.364-.386l1.591-1.591M3 12h2.25m.386-6.364l1.591 1.591M12 7.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9z" />
+                                    </svg>
+                                    <span>Warm</span>
+                                    <span class="threshold">≥ 22°C</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group relative">
+                            <label for="origin-input" class="form-label">Where are you flying from?</label>
+                            <div class="input-wrapper">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="input-icon">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+                                </svg>
+                                <input type="text" id="origin-input" placeholder="e.g., Colombo" value="Colombo" autocomplete="off">
+                            </div>
+                            <div id="autocomplete-suggestions" class="autocomplete-list hidden"></div>
+                        </div>
+
+                        <button id="search-btn" class="submit-btn">
+                            <span>Get Recommendations</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="arrow-icon">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="tip-panel glass-panel">
+                    <div class="tip-header">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tip-icon">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8.21 13.89L7 12.68M12 8.242c1.326 0 2.4-1.074 2.4-2.4 0-1.326-1.074-2.4-2.4-2.4S9.6 4.516 9.6 5.842M15.79 13.89l1.21-1.21M12 18V9.6" />
+                        </svg>
+                        <h3>API Configuration</h3>
+                    </div>
+                    <p>Add OpenWeatherMap and Google Maps API keys to your <code>.env</code> file to run in live mode:</p>
+                    <pre><code>OPENWEATHERMAP_API_KEY=your_key_here
+GOOGLE_MAPS_API_KEY=your_key_here</code></pre>
+                </div>
+            </section>
+
+            <section class="results-panel">
+                <div class="results-header">
+                    <h2 id="results-title">Best Recommendations</h2>
+                    <span id="results-count" class="results-count">0 destinations found</span>
+                </div>
+
+                <div id="origin-details-container" class="origin-details-container hidden"></div>
+
+                <div id="error-container" class="error-container hidden">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="error-icon">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <div class="error-text">
+                        <h4 id="error-title">Search Failed</h4>
+                        <p id="error-desc">Please try again.</p>
+                    </div>
+                </div>
+
+                <div id="loader" class="loader-grid hidden">
+                    <div class="skeleton-card glass-panel">
+                        <div class="skeleton-circle"></div>
+                        <div class="skeleton-line title"></div>
+                        <div class="skeleton-line text"></div>
+                        <div class="skeleton-line text short"></div>
+                        <div class="skeleton-line badge"></div>
+                    </div>
+                    <div class="skeleton-card glass-panel">
+                        <div class="skeleton-circle"></div>
+                        <div class="skeleton-line title"></div>
+                        <div class="skeleton-line text"></div>
+                        <div class="skeleton-line text short"></div>
+                        <div class="skeleton-line badge"></div>
+                    </div>
+                    <div class="skeleton-card glass-panel">
+                        <div class="skeleton-circle"></div>
+                        <div class="skeleton-line title"></div>
+                        <div class="skeleton-line text"></div>
+                        <div class="skeleton-line text short"></div>
+                        <div class="skeleton-line badge"></div>
+                    </div>
+                </div>
+
+                <div id="destinations-grid" class="destinations-grid">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="empty-icon">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+                        </svg>
+                        <h3>Ready for your flight list?</h3>
+                        <p>Configure your preferences and click "Get Recommendations" to begin.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer-bar">
+            <p>Built with Python Flask, HTML5, Vanilla CSS, & OpenWeatherMap API</p>
+        </footer>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
